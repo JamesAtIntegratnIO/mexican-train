@@ -29,8 +29,10 @@ terraform {
 }
 
 # The API token is read from 1Password, vault `homelab`, item
-# `mexican-train-cloudflare-api-token`, section `tofu`, field `api_token`. The
-# provider only returns custom fields that are in a section. Ephemeral, so the
+# `inra-repo-cloudflare-api-token`, section `tofu`, field `api_token`: the
+# `infra-repo` account token the integratn infrastructure roots use, which holds
+# Workers and DNS write on the account. The provider only returns custom fields
+# that are in a section. Ephemeral, so the
 # token is used for the run and never written to the state.
 data "onepassword_vault" "homelab" {
   name = "homelab"
@@ -38,7 +40,7 @@ data "onepassword_vault" "homelab" {
 
 ephemeral "onepassword_item" "cloudflare_api" {
   vault = data.onepassword_vault.homelab.uuid
-  title = "mexican-train-cloudflare-api-token"
+  title = "inra-repo-cloudflare-api-token"
 }
 
 provider "cloudflare" {

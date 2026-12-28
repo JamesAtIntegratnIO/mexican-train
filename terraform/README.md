@@ -23,9 +23,9 @@ Create one at **My Profile → API Tokens → Create Token → Custom token** wi
 
 Restrict the zone scopes to `integratn.tech`.
 
-Keep it in 1Password, vault `homelab`, item
-`mexican-train-cloudflare-api-token`, in a section named `tofu`, field
-`api_token`. The configuration reads it with the 1Password provider, so it is
+For the integratn account this is the `infra-repo` token, kept in 1Password,
+vault `homelab`, item `inra-repo-cloudflare-api-token` (the spelling is the
+item's), in a section named `tofu`, field `api_token`. The configuration reads it with the 1Password provider, so it is
 never in the environment or on disk. On a laptop, set `OP_ACCOUNT` to the
 account and the 1Password app approves each run.
 
