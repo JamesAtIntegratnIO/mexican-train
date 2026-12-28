@@ -28,7 +28,7 @@ storage, which is exactly the guarantee a room needs. Sockets use WebSocket
 Hibernation, so an idle table costs nothing and the bot clock runs on DO alarms
 rather than timers. It fits inside the Workers **free** plan.
 
-Infrastructure is Terraform, with state in R2 — see [terraform/README.md](terraform/README.md)
+Infrastructure is Terraform, run and stored in the homelab Terrakube — see [terraform/README.md](terraform/README.md)
 for the one-time setup.
 
 **Analytics Engine has to be switched on for the account first**, at
