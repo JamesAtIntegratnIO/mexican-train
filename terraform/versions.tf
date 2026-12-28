@@ -1,33 +1,51 @@
 terraform {
-  required_version = ">= 1.9"
+  # 1.11 for ephemeral resources.
+  required_version = ">= 1.11"
 
   required_providers {
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
+    onepassword = {
+      source  = "1password/onepassword"
+      version = "~> 3.5.0"
+    }
   }
 
-  # State lives in R2, reached over its S3-compatible API. Terraform has no
-  # Cloudflare-native backend, so the "s3" backend is the documented route:
-  # https://developers.cloudflare.com/terraform/advanced-topics/remote-backend/
-  #
-  # The bucket, endpoint and R2 credentials are supplied at init time, keeping
-  # the account id and secrets out of git:
-  #   terraform init -backend-config=backend.hcl
-  backend "s3" {
-    region = "auto"
+  # State lives in Terrakube, in the homelab cluster: organization `integratn`,
+  # workspace `mexican-train`. It moved there from the R2 bucket
+  # mexican-train-tfstate on 2026-12-28, which is kept as a backup. Terrakube's
+  # own runs ignore this block (the executor writes an override with its HTTP
+  # state backend); it is here so a plan on a laptop uses the same state.
+  cloud {
+    hostname     = "terrakube-api.cluster.integratn.tech"
+    organization = "integratn"
 
-    # R2 is not AWS, so every AWS-shaped preflight check has to be turned off.
-    skip_credentials_validation = true
-    skip_metadata_api_check     = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_s3_checksum            = true
-    use_path_style              = true
+    workspaces {
+      name = "mexican-train"
+    }
   }
+}
+
+# The API token is read from 1Password, vault `homelab`, item
+# `mexican-train-cloudflare-api-token`, section `tofu`, field `api_token`. The
+# provider only returns custom fields that are in a section. Ephemeral, so the
+# token is used for the run and never written to the state.
+data "onepassword_vault" "homelab" {
+  name = "homelab"
+}
+
+ephemeral "onepassword_item" "cloudflare_api" {
+  vault = data.onepassword_vault.homelab.uuid
+  title = "mexican-train-cloudflare-api-token"
 }
 
 provider "cloudflare" {
-  # Reads CLOUDFLARE_API_TOKEN from the environment.
+  api_token = ephemeral.onepassword_item.cloudflare_api.section_map["tofu"].field_map["api_token"].value
 }
+
+# No settings, on purpose. In Terrakube the executor carries OP_CONNECT_HOST and
+# a read-only OP_CONNECT_TOKEN, so the provider reads 1Password through Connect.
+# On a laptop, OP_ACCOUNT picks the account and the 1Password app approves.
+provider "onepassword" {}
